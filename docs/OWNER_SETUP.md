@@ -20,6 +20,8 @@ Edit colours, cabinet, fonts and text in this section, then choose **Save design
 
 Under **Tuning card**, upload a PNG or JPEG up to 2 MB and choose **Save design & wording**. The image appears on the website and IPTV while the stream loads. Choose **Use default tuning card** and save to restore the station default.
 
+Under **Countdown background**, upload a PNG or JPEG up to 2 MB, then save the design. The station uses its standard countdown wording, timer and configured Discord link on top of the background.
+
 ## Channels, programming and media
 
 Open Channels to see the station table and its Actions menus. Choose a channel, then use **Channel details**, **Programming**, **Schedule & repeat**, **fillers**, **Media library** or **Advanced**. Search programme titles/series and select a result to edit it; longer lists load 30 at a time. The save bar stays within reach and shows unsaved changes. Saving keeps your selected programme. Folder imports are under Media library. Unsaved catalogue edits trigger a warning when leaving the page; use Save or Discard before leaving. Control-room notifications fade after ten seconds.

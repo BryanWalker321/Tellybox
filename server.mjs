@@ -119,7 +119,7 @@ const server = http.createServer(async (req, res) => {
       if (!channel) { res.writeHead(404); return res.end('Unknown channel or stream file.'); }
       if (owner.runtime.IPTV_ENABLED === '0') { res.writeHead(503); return res.end('IPTV relay is disabled on this server.'); }
       try {
-        const body = await liveRelay.file(channel, config.epoch, match[2], config.brand.holdingImage, config.brand.tuningImage);
+        const body = await liveRelay.file(channel, config.epoch, match[2], config.brand.holdingImage, config.brand.tuningImage, {image:config.brand.countdownImage,discordInvite:owner.runtime.DISCORD_INVITE_URL||config.brand.discordInvite});
         res.writeHead(200, { 'Content-Type': match[2].endsWith('.m3u8') ? 'application/vnd.apple.mpegurl' : 'video/mp2t', 'Cache-Control': 'no-store', 'Content-Length': body.length });
         return res.end(req.method === 'HEAD' ? undefined : body);
       } catch (err) { res.writeHead(503, { 'Retry-After': '3', 'Content-Type': 'text/plain' }); return res.end(err.message); }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.22 - 10 December 2026
+
+- Redesign the live programme countdown and let station owners upload a custom background.
+
 ## 0.1.21 - 10 December 2026
 
 - Start live playback with FFmpeg 9.1 by removing retired input queue options.
