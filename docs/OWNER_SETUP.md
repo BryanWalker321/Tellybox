@@ -18,6 +18,8 @@ Station also provides independent Chromecast/Google TV, AirPlay and screen-mirro
 
 Edit colours, cabinet, fonts and text in this section, then choose **Save design & wording**. Wait for the success notification and reload to verify the saved appearance. Uploading holding artwork adds it to the draft; save the design to apply it. Appearance changes preserve your channels, programme entries, running order and schedules. To change what is on air, use Channels instead. A large catalogue must not prevent a design-only save.
 
+Under **Tuning card**, upload a PNG or JPEG up to 2 MB and choose **Save design & wording**. The image appears on the website and IPTV while the stream loads. Use the reset button and save to restore the station default.
+
 ## Channels, programming and media
 
 Open Channels to see the station table and its Actions menus. Choose a channel, then use **Channel details**, **Programming**, **Schedule & repeat**, **fillers**, **Media library** or **Advanced**. Search programme titles/series and select a result to edit it; longer lists load 30 at a time. The save bar stays within reach and shows unsaved changes. Saving keeps your selected programme. Folder imports are under Media library. Unsaved catalogue edits trigger a warning when leaving the page; use Save or Discard before leaving. Control-room notifications fade after ten seconds.

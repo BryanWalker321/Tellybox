@@ -62,6 +62,22 @@ test('owner setup is protected; settings, catalogue and media persist without ex
     const uploadLogo = bytes => fetch(base + '/api/owner/logo', { method: 'PUT', headers: { Origin: base, Cookie: cookie, 'X-CSRF-Token': csrf }, body: bytes });
     assert.equal((await uploadLogo('<svg>no active images</svg>')).status, 400);
     const logo = await (await uploadLogo(Buffer.from([137,80,78,71,13,10,26,10]))).json(); assert.ok(logo.url.startsWith('/media/network-logo-'));
+    const uploadCard = (bytes, token = csrf) => fetch(base + '/api/owner/tuning-image', {
+      method: 'PUT', headers: { Origin: base, Cookie: cookie, 'X-CSRF-Token': token }, body: bytes
+    });
+    const jpeg = await readFile('public/test-card-f.jpg');
+    assert.equal((await uploadCard(jpeg, '')).status, 403);
+    assert.equal((await uploadCard('<svg/>')).status, 400);
+    assert.equal((await uploadCard('RIFFxxxxWEBP')).status, 400);
+    const jpegUpload = await uploadCard(jpeg);
+    assert.equal(jpegUpload.status, 200);
+    assert.match((await jpegUpload.json()).url, /^\/media\/tuning-card-.+\.jpg$/);
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3ioAAAAASUVORK5CYII=', 'base64');
+    const pngUpload = await uploadCard(png);
+    assert.equal(pngUpload.status, 200);
+    const tuningImage = (await pngUpload.json()).url;
+    assert.match(tuningImage, /^\/media\/tuning-card-.+\.png$/);
+    assert.deepEqual(await readFile(path.join(mediaRoot, path.basename(tuningImage))), png);
     catalogue.brand.logo = logo.url; catalogue.brand.name = 'My own network'; catalogue.brand.holdingImage = logo.url;
     assert.equal((await call('catalogue', 'PUT', catalogue)).status, 200);
     const renamed = await (await call('settings')).json(); assert.equal(renamed.catalogue.brand.name, 'My own network'); assert.equal(renamed.catalogue.brand.logo, logo.url);
@@ -70,9 +86,10 @@ test('owner setup is protected; settings, catalogue and media persist without ex
     large.padding = 'x'.repeat(MAX_CATALOGUE_BYTES + 1);
     large.brand.tagline = 'Identity edited in another session';
     await writeFile(configPath, JSON.stringify(large));
-    const patch = { description: 'A newly saved introduction', footerLine: '', theme: { background: '#112233' } };
+    const patch = { tuningImage, description: 'A newly saved introduction', footerLine: '', theme: { background: '#112233' } };
     assert.equal((await call('brand', 'PUT', patch, { 'X-CSRF-Token': '' })).status, 403);
     assert.equal((await call('brand', 'PUT', { holdingImage: 'https://bad.example/image.png' })).status, 400);
+    assert.equal((await call('brand', 'PUT', { tuningImage: 'https://bad.example/card.png' })).status, 400);
     assert.equal((await call('brand', 'PUT', null)).status, 400);
     const designSave = await call('brand', 'PUT', patch); assert.equal(designSave.status, 200);
     const afterDesign = JSON.parse(await readFile(configPath, 'utf8'));
@@ -80,6 +97,9 @@ test('owner setup is protected; settings, catalogue and media persist without ex
     const reopened = await (await call('settings')).json();
     assert.equal(reopened.catalogue.brand.description, patch.description);
     assert.equal(reopened.catalogue.brand.footerLine, '');
+    assert.equal(reopened.catalogue.brand.tuningImage, tuningImage);
+    assert.equal((await call('brand', 'PUT', { tuningImage: '' })).status, 200);
+    assert.equal((await (await call('settings')).json()).catalogue.brand.tuningImage, '');
     const stored = await readFile(owner.file, 'utf8'); assert.ok(!stored.includes('test-only-owner-password')); assert.ok(!stored.includes(setupKey));
     const restored = await Owner.create(options); assert.equal(restored.bootstrap, null); assert.equal(restored.runtime.DISCORD_CLIENT_SECRET, 'private-secret');
     await call('logout', 'POST', {}); assert.equal((await call('settings')).status, 401);

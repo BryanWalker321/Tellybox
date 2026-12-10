@@ -6,6 +6,7 @@
 - Reduce decoder and schedule lookup overhead during channel tuning and steady playback.
 - Use the station's tuning card while a source opens or retries and show the unavailable notice for confirmed media errors.
 - Keep advert replacements and countdowns within the scheduled programme boundary.
+- Let station owners upload a PNG or JPEG tuning card for website and IPTV loading.
 
 ## 0.1.19 - 27 November 2026
 

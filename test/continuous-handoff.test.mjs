@@ -37,7 +37,17 @@ for(const readyEarly of [true,false]){
   const lookedUp=new Promise(r=>{requested=r;});
   const resolver={resolve:async()=>{requested();if(!readyEarly)await waiting;return {duration:34,streams:[{url:`http://127.0.0.1:${server.address().port}/fixture.mp4`,video:true,audio:true}]};}};
   const relay=new ContinuousRelay({mediaRoot:dir,testCard:resolve('public/test-card-f.jpg'),resolver});
+  let tuningReads=0;
+  const source=relay.source.bind(relay);
+  relay.source=url=>{
+   if(url==='/media/tuning.png')tuningReads++;
+   return source(url);
+  };
   try{
+   if(!readyEarly){
+    const card=spawnSync(ffmpegPath,['-v','error','-f','lavfi','-i','color=c=magenta:s=64x48','-frames:v','1','-threads','1',join(dir,'tuning.png')]);
+    assert.equal(card.status,0,card.stderr.toString());
+   }
    server.listen(0,'127.0.0.1');await once(server,'listening');
    const now=Date.now();
    const channel={id:'handoff',schedule:{alignMinutes:1},programmes:[
@@ -46,12 +56,13 @@ for(const readyEarly of [true,false]){
    ]};
    const epoch=new Date(now-52000).toISOString();
    const start=programmesAt(channel,epoch,now,1)[0].start;
-   const state=await relay.ensure(channel,epoch);
+   const state=await relay.ensure(channel,epoch,undefined,readyEarly?undefined:'/media/tuning.png');
    await lookedUp;
    assert.ok(Date.now()<start,'start the lookup before airtime');
    await until(()=>state.active?.entry.programme.isPresentation,start,'show scheduled countdown before boundary');
    if(!readyEarly){
     await until(()=>state.active?.entry.programme.isTestCard,start+8000,'show the tuning test card while the lookup is pending');
+    assert.ok(tuningReads>0,'decode the uploaded tuning card');
     unblock();
    }
    await until(()=>state.active?.entry.programme.id==='next'&&state.active.sentFrames>0,start+(readyEarly?450:11000),'play programme footage');

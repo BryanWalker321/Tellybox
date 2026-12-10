@@ -43,6 +43,8 @@ function applyBranding(brand) {
   document.body.dataset.cabinet = ['wood', 'charcoal', 'ivory'].includes(theme.cabinet) ? theme.cabinet : 'wood';
   document.documentElement.style.setProperty('--mono', theme.font === 'sans' ? "'Segoe UI',Arial,sans-serif" : "Consolas,'Courier New',monospace");
   document.documentElement.style.setProperty('--holding-image', 'url(' + JSON.stringify(brand.holdingImage || '/test-card-f.jpg') + ')');
+  document.documentElement.classList.toggle('custom-tuning-card', Boolean(brand.tuningImage));
+  document.documentElement.style.setProperty('--tuning-image', 'url(' + JSON.stringify(brand.tuningImage || brand.holdingImage || '/test-card-f.jpg') + ')');
   $('service-wording').textContent = brand.serviceLine || 'AN INDEPENDENT TELEVISION SERVICE';
   $('footer-wording').textContent = `© Copyright 2026 ${brand.name}. ${brand.footerLine || 'Preserved by others. Rediscovered together.'}`;
   $('paper-title').textContent = brand.paperTitle || 'The Television Times';
