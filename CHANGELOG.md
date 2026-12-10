@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.20 - 10 December 2026
+
+- Prime picture and sound before starting the live stream and use larger bounded buffers for remote and demanding recordings.
+- Reduce decoder and schedule lookup overhead during channel tuning and steady playback.
+- Use the station's tuning card while a source opens or retries and show the unavailable notice for confirmed media errors.
+- Keep advert replacements and countdowns within the scheduled programme boundary.
+
 ## 0.1.19 - 27 November 2026
 
 - Fixed the owner settings screen and updated the provider documentation.

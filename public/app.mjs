@@ -6,7 +6,7 @@ import {setupTeletextKeyboard} from '/teletext-keyboard.mjs';
 import {setupTeletextFullscreen} from '/teletext-fullscreen.mjs';
 import {buildTeletext} from '/teletext.mjs';
 import { createDirectory } from '/directory.mjs';
-import { scheduleAt, programmesAt, listingsWindow, validateCatalogue } from '/lib/schedule.mjs';
+import { programmesAt, listingsWindow, validateCatalogue } from '/lib/schedule.mjs';
 import { createBroadcastPlayer } from '/broadcast-player.mjs';
 import { createTelevisionGuide } from '/guide.mjs';
 import { createCommunity } from '/community.mjs';
@@ -49,7 +49,6 @@ function applyBranding(brand) {
   if (!stored('tellybox-picture')) { $('picture').value = theme.crtDefault === false ? 'clean' : 'crt'; picture(false); }
   document.querySelectorAll('.dialog-caption').forEach(el => el.textContent = brand.name + ' · CONTROL WINDOW');
 }
-const current = c => scheduleAt(c, config.epoch, now(), 4);
 const listed = c => programmesAt(c, config.epoch, now(), 4);
 const televisionGuide = createTelevisionGuide({ now, onTune: c => tune(c, true), readPreference: stored, savePreference: stored });
 const community = createCommunity({ video });
@@ -102,7 +101,7 @@ function renderUpcoming() {
   $('coming-up').innerHTML = listed(channel).filter(s => s.start > now()).map(s => `<article class="upcoming"><time>${time(s.start)}</time><h3>${esc(s.programme.title)}</h3><p>${esc(s.programme.year || 'ARCHIVE')} · ${duration(s.programme.duration)}</p></article>`).join('');
 }
 function renderGuide() {
-  if (!config || !$('guide-date').value) return;
+  if (!config || $('guide-view').hidden || !$('guide-date').value) return;
   const day = new Date($('guide-date').value + 'T00:00:00');
   const period = $('guide-period').value;
   const start = new Date(day); if (period !== 'all') start.setHours(Number(period));
@@ -137,7 +136,7 @@ function tick() {
   $('tt-clock').textContent = new Date(now()).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'}).replace(/ /g,'')+' '+new Date(now()).toLocaleTimeString('en-GB',{hour12:false});
   if(isQuizPage()&&!$('teletext-view').hidden&&new Date(now()).getSeconds()===0)renderTeletext();
   if (!config || !channel) return;
-  const s = current(channel)[0], programmeList = listed(channel), display = programmeList[0];
+  const programmeList = listed(channel), display = programmeList[0];
   updateProgramme(display);
   televisionGuide.tick($('status').textContent);
   const elapsed = display.start > now() ? 0 : display.offset;
@@ -145,8 +144,8 @@ function tick() {
   $('elapsed').textContent = display.start > now() ? `Starts at ${time(display.start)}` : `${duration(elapsed)} / ${duration(display.programme.duration)}`;
   const upcoming = programmeList.find(entry => entry.start > now());
   $('up-next').textContent = upcoming ? `NEXT ${time(upcoming.start)} · ${upcoming.programme.title}` : '';
-  if (playing && loadedKey !== `${s.programme.id}:${Math.round(s.start)}`) {
-    loadedKey = `${s.programme.id}:${Math.round(s.start)}`;
+  if (playing && loadedKey !== `${display.programme.id}:${Math.round(display.start)}`) {
+    loadedKey = `${display.programme.id}:${Math.round(display.start)}`;
     renderChannels(); renderGuide(); renderUpcoming();
   }
 }

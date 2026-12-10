@@ -26,11 +26,24 @@ test('a new decoder has thirty seconds to load before recovery, not the five-sec
  ContinuousRelay.prototype.checkSourceProgress.call(relay,state,s,129999);assert.equal(attempts,0);
  ContinuousRelay.prototype.checkSourceProgress.call(relay,state,s,130000);assert.equal(attempts,1);
 });
-test('failed source fallback is a countdown to the programme boundary, never a test card',()=>{
- const entry={programme:{id:'failed-ad'},start:100,end:200},s={key:'parent',entry,deadline:500},state={sources:new Map([['parent',s]])};let prepared;
- const relay={key:e=>e.programme.id,prepare(_state,e){prepared=e;state.sources.set(e.programme.id,{entry:e});return Promise.resolve();}};
- ContinuousRelay.prototype.holdingFallback.call(relay,state,s);
- assert.equal(prepared.programme.isPresentation,true);assert.equal(prepared.programme.isTestCard,undefined);assert.equal(prepared.end,500);assert.equal(s.fallback.owner,s);
+test('unready programmes use the tuning card, confirmed faults use recovery, and adverts keep the countdown',()=>{
+ for (const [isInterstitial,mediaFault,expected] of [
+  [true,false,'Coming up next'],
+  [false,false,'Tuning in'],
+  [false,true,'Source temporarily unavailable']
+ ]) {
+  const entry={programme:{id:'source',isInterstitial},start:100,end:200};
+  const s={key:'parent',entry,deadline:500,mediaFault};
+  const state={sources:new Map([['parent',s]])};
+  let prepared;
+  const relay={key:e=>e.programme.id,prepare(_state,e){prepared=e;state.sources.set(e.programme.id,{entry:e});return Promise.resolve();}};
+  ContinuousRelay.prototype.holdingFallback.call(relay,state,s);
+  assert.equal(prepared.programme.title,expected);
+  assert.equal(prepared.programme.isTestCard,!isInterstitial&&!mediaFault);
+  assert.equal(prepared.programme.isRecoveryCard,!isInterstitial&&mediaFault);
+  assert.equal(prepared.end,500);
+  assert.equal(s.fallback.owner,s);
+ }
 });
 test('advert recovery searches beyond three unavailable candidates',async()=>{
  const now=Date.now(),entry={programme:{id:'failed-ad',url:'/media/original'},start:now,end:now+60000};
