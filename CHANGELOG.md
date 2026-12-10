@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.21 - 10 December 2026
+
+- Start live playback with FFmpeg 9.1 by removing retired input queue options.
+
 ## 0.1.20 - 10 December 2026
 
 - Prime picture and sound before starting the live stream and use larger bounded buffers for remote and demanding recordings.
