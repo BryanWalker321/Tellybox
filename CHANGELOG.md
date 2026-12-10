@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.23 - 10 December 2026
+
+- Ship the new countdown with updated release checks for its branding, Discord link and advert notice.
+
 ## 0.1.22 - 10 December 2026
 
 - Redesign the live programme countdown and let station owners upload a custom background.
