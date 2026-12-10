@@ -18,7 +18,7 @@ Station also provides independent Chromecast/Google TV, AirPlay and screen-mirro
 
 Edit colours, cabinet, fonts and text in this section, then choose **Save design & wording**. Wait for the success notification and reload to verify the saved appearance. Uploading holding artwork adds it to the draft; save the design to apply it. Appearance changes preserve your channels, programme entries, running order and schedules. To change what is on air, use Channels instead. A large catalogue must not prevent a design-only save.
 
-Under **Tuning card**, upload a PNG or JPEG up to 2 MB and choose **Save design & wording**. The image appears on the website and IPTV while the stream loads. Use the reset button and save to restore the station default.
+Under **Tuning card**, upload a PNG or JPEG up to 2 MB and choose **Save design & wording**. The image appears on the website and IPTV while the stream loads. Choose **Use default tuning card** and save to restore the station default.
 
 ## Channels, programming and media
 
