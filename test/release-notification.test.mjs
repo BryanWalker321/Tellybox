@@ -8,6 +8,9 @@ test('release announcement uses brand orange, requested wording and safe changel
   assert.equal(payload.embeds[0].color, 0xDC572B);
   assert.match(payload.embeds[0].description, /version 0\.1\.6/);
   assert.match(payload.embeds[0].description, /Update within your Station Control Room!/);
+  const updated = releaseEmbed({ ...release, body: 'The countdown refreshes between adverts.\n\nFull release notes.' });
+  assert.match(updated.embeds[0].description, /The countdown refreshes between adverts/);
+  assert.doesNotMatch(updated.embeds[0].description, /Full release notes/);
   assert.deepEqual(payload.allowed_mentions, { parse: [] });
   assert.throws(() => releaseEmbed({ ...release, draft: true }));
   assert.throws(() => releaseEmbed({ ...release, html_url: 'https://example.com' }));

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.24 - 18 December 2026
+
+- Show the current time remaining as soon as the live countdown returns between adverts.
+
 ## 0.1.23 - 10 December 2026
 
 - Ship the new countdown with updated release checks for its branding, Discord link and advert notice.

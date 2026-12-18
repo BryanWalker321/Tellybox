@@ -4,6 +4,10 @@ export function releaseEmbed(release) {
   if (!/^v\d+\.\d+\.\d+$/.test(release.tag_name) || release.draft || release.prerelease) throw new Error('A published stable release is required');
   const url = `https://github.com/BryanWalker321/Tellybox/releases/tag/${release.tag_name}`;
   if (release.html_url !== url) throw new Error('Unexpected release address');
+  // The opening paragraph is the short release highlight shown in Discord.
+  const firstParagraph = typeof release.body === 'string' ? release.body.trim().split(/\r?\n[ \t]*\r?\n/, 1)[0] : '';
+  const highlight = firstParagraph && !firstParagraph.startsWith('<!--')
+    ? '\n\n' + firstParagraph.replace(/\s+/g, ' ').slice(0, 400).trimEnd() + '\n\n' : ' ';
   return {
     username: 'Tellybox',
     allowed_mentions: { parse: [] },
@@ -11,7 +15,7 @@ export function releaseEmbed(release) {
       title: 'New Tellybox update',
       url,
       color: 0xDC572B,
-      description: `A new update has been released for Tellybox - version ${release.tag_name.slice(1)}. See [Github](${url}) for a full changelist. Update within your Station Control Room!`,
+      description: `A new update has been released for Tellybox - version ${release.tag_name.slice(1)}.${highlight}See [GitHub](${url}) for a full changelist. Update within your Station Control Room!`,
     }],
   };
 }
